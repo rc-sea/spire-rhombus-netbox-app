@@ -2,9 +2,9 @@
 
 The bridge between the Spire Condominium's on-prem LenelS2 NetBox access control system and its Rhombus cloud video platform, plus the parking lobby displays.
 
-**Status:** specification phase. No application code yet. The spec lives in [`openspec/`](openspec/) and is managed with [OpenSpec](https://github.com/Fission-AI/OpenSpec).
+**Status:** collector, cloud ingest/publish pipeline and admin UI implemented and unit-tested (tasks groups 1–5 in [`openspec/changes/build-netbox-rhombus-bridge/tasks.md`](openspec/changes/build-netbox-rhombus-bridge/tasks.md)); awaiting NetBox credentials and a Rhombus API key for live verification. Health alerting (group 6) and the parking lobby display (group 7) are next. The spec lives in [`openspec/`](openspec/) and is managed with [OpenSpec](https://github.com/Fission-AI/OpenSpec). Operators: see [`docs/operator-guide.md`](docs/operator-guide.md).
 
-## What it will do
+## What it does
 
 - **Collector** (Docker container on the building LAN): subscribes to NetBox activity, reconciles gaps, and pushes normalized events outbound to the cloud. Read-only toward NetBox; NetBox is never exposed.
 - **Cloud service** (Vercel + Supabase, TypeScript): maps NetBox readers/portals/elevators to Rhombus cameras and publishes each event as a marker on the camera timeline; admin UI for mapping, settings and audit; health states and alerts.

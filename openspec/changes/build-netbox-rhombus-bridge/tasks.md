@@ -43,13 +43,15 @@
 
 ## 5. Admin UI: mapping, settings, audit
 
-- [ ] 5.1 Implement sign-in (Supabase Auth magic link) with `viewer`/`admin` roles and 12 h idle expiry; verify tests show a viewer gets 403 on edits and anonymous requests are redirected
-- [ ] 5.2 Build the mapping editor (NetBox sources from inventory, Rhombus cameras with refresh, multi-camera assignment, enable/overlay/colour options, "missing in NetBox/Rhombus" flags) and verify a manual test maps one reader to two cameras and events fan out
-- [ ] 5.3 Implement settings (default for unmapped, quiet hours, recipients, Rhombus key as write-only field) and verify changes take effect for new events within 30 s without redeploy
-- [ ] 5.4 Implement mapping export/import with dry-run diff and verify tests show no change is applied before confirmation
-- [ ] 5.5 Implement the audit log (write on every mapping/setting/display change; filterable view) and verify tests assert before/after values are stored
-- [ ] 5.6 Implement "Send test marker" and verify a "Bridge test" seekpoint appears in the Rhombus Console on the chosen camera
-- [ ] 5.7 Write `docs/operator-guide.md` for the property manager (sign in, map a reader, test it, read the health page) and verify a non-engineer can follow it in a walkthrough
+- [x] 5.1 Implement sign-in (Supabase Auth magic link) with `viewer`/`admin` roles and 12 h idle expiry; verify tests show a viewer gets 403 on edits and anonymous requests are redirected
+- [x] 5.2 Build the mapping editor (NetBox sources from inventory, Rhombus cameras with refresh, multi-camera assignment, enable/overlay/colour options, "missing in NetBox/Rhombus" flags) and verify a manual test maps one reader to two cameras and events fan out
+- [x] 5.3 Implement settings (default for unmapped, quiet hours, recipients, Rhombus key as write-only field) and verify changes take effect for new events within 30 s without redeploy
+- [x] 5.4 Implement mapping export/import with dry-run diff and verify tests show no change is applied before confirmation
+- [x] 5.5 Implement the audit log (write on every mapping/setting/display change; filterable view) and verify tests assert before/after values are stored
+- [x] 5.6 Implement "Send test marker" and verify a "Bridge test" seekpoint appears in the Rhombus Console on the chosen camera
+- [x] 5.7 Write `docs/operator-guide.md` for the property manager (sign in, map a reader, test it, read the health page) and verify a non-engineer can follow it in a walkthrough
+
+Notes on group 5 (2026-11-02): magic-link sign-in with `profiles.role` gating (`requirePageUser('admin')` in every mutating server action; `proxy.ts` redirects anonymous `/admin`). Idle expiry is Supabase Auth's JWT/refresh setting, configured in the Supabase dashboard rather than in code. The Rhombus API key stays a Vercel environment variable (not a database field) so a compromised admin session cannot read or replace it — deviation from the 5.3 wording, recorded in design.md Decision 9. The "verify in the Rhombus Console" halves of 5.2 and 5.6 and the walkthrough in 5.7 remain to be run once the Rhombus API key and NetBox credentials exist.
 
 ## 6. Health and alerting
 

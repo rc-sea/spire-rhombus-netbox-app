@@ -23,6 +23,38 @@ export interface CollectorRow {
   secretHash: string;
   lastSeenAt: string | null;
   lastHeartbeat: Heartbeat | null;
+  refreshRequested: boolean;
+}
+
+export interface InventoryRow {
+  type: InventoryItem['type'];
+  key: string;
+  name: string;
+  description: string | null;
+  readers: InventoryItem['readers'] | null;
+  seenAt: string;
+  missing: boolean;
+}
+
+export interface AuditRow {
+  id: number;
+  actor: string;
+  action: string;
+  objectType: string;
+  objectId: string | null;
+  before: unknown;
+  after: unknown;
+  at: string;
+}
+
+export interface MappingInput {
+  sourceType: Mapping['sourceType'];
+  sourceKey: string;
+  sourceNameSnapshot: string;
+  cameraUuid: string;
+  enabled: boolean;
+  overlay: boolean | null;
+  colorOverride: SeekpointColor | null;
 }
 
 export interface EventRow {
@@ -91,7 +123,11 @@ export interface EventQuery {
 export interface Repo {
   // collectors
   getCollector(id: string): Promise<CollectorRow | null>;
+  listCollectors(): Promise<CollectorRow[]>;
+  createCollector(id: string, name: string, secretHash: string): Promise<void>;
+  deleteCollector(id: string): Promise<void>;
   touchCollector(id: string, heartbeat: Heartbeat): Promise<void>;
+  setRefreshRequested(id: string, value: boolean): Promise<void>;
 
   // events
   /** Insert events that are not yet stored; returns the ids actually inserted. */
@@ -113,7 +149,15 @@ export interface Repo {
 
   // mapping + settings + cameras + inventory
   listMappings(): Promise<Mapping[]>;
+  upsertMapping(m: MappingInput): Promise<Mapping>;
+  updateMapping(id: number, patch: Partial<MappingInput>): Promise<Mapping | null>;
+  deleteMapping(id: number): Promise<Mapping | null>;
+  replaceMappings(items: MappingInput[]): Promise<void>;
   getSettings(): Promise<Settings>;
+  updateSettings(patch: Partial<Settings>): Promise<Settings>;
+  listInventory(): Promise<InventoryRow[]>;
+  listAudit(limit: number): Promise<AuditRow[]>;
+  countEventsSince(since: string): Promise<Record<EventStatus, number>>;
   listCameras(): Promise<CameraRow[]>;
   upsertCameras(cameras: { uuid: string; name: string; location: string | null }[]): Promise<void>;
   replaceInventory(items: InventoryItem[], seenAt: string): Promise<void>;

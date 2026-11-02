@@ -86,6 +86,7 @@ beforeEach(() => {
     secretHash: hashSecret('s3cret'),
     lastSeenAt: null,
     lastHeartbeat: null,
+    refreshRequested: false,
   });
 });
 

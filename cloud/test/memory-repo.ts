@@ -1,11 +1,14 @@
 import type { BridgeEvent, Heartbeat, InventoryItem } from '@spire/shared';
 import type {
+  AuditRow,
   CameraRow,
   CollectorRow,
   EventQuery,
   EventRow,
   EventStatus,
+  InventoryRow,
   Mapping,
+  MappingInput,
   PublishJob,
   Repo,
   Settings,
@@ -46,6 +49,86 @@ export class MemoryRepo implements Repo {
 
   async getCollector(id: string) {
     return this.collectors.get(id) ?? null;
+  }
+  async listCollectors() {
+    return [...this.collectors.values()];
+  }
+  async createCollector(id: string, name: string, secretHash: string) {
+    this.collectors.set(id, {
+      id,
+      name,
+      secretHash,
+      lastSeenAt: null,
+      lastHeartbeat: null,
+      refreshRequested: false,
+    });
+  }
+  async deleteCollector(id: string) {
+    this.collectors.delete(id);
+  }
+  async setRefreshRequested(id: string, value: boolean) {
+    const c = this.collectors.get(id);
+    if (c) c.refreshRequested = value;
+  }
+  private mappingSeq = 0;
+  async upsertMapping(m: MappingInput) {
+    const existing = this.mappings.find(
+      (x) =>
+        x.sourceType === m.sourceType &&
+        x.sourceKey === m.sourceKey &&
+        x.cameraUuid === m.cameraUuid,
+    );
+    if (existing) {
+      Object.assign(existing, m);
+      return existing;
+    }
+    const row: Mapping = { id: ++this.mappingSeq, ...m };
+    this.mappings.push(row);
+    return row;
+  }
+  async updateMapping(id: number, patch: Partial<MappingInput>) {
+    const m = this.mappings.find((x) => x.id === id);
+    if (!m) return null;
+    Object.assign(m, patch);
+    return m;
+  }
+  async deleteMapping(id: number) {
+    const i = this.mappings.findIndex((x) => x.id === id);
+    if (i < 0) return null;
+    return this.mappings.splice(i, 1)[0] ?? null;
+  }
+  async replaceMappings(items: MappingInput[]) {
+    this.mappings = items.map((m) => ({ id: ++this.mappingSeq, ...m }));
+  }
+  async updateSettings(patch: Partial<Settings>) {
+    this.settings = { ...this.settings, ...patch };
+    return this.settings;
+  }
+  async listInventory(): Promise<InventoryRow[]> {
+    return this.inventory.map((i) => ({
+      type: i.type,
+      key: i.key,
+      name: i.name,
+      description: i.description ?? null,
+      readers: i.readers ?? null,
+      seenAt: new Date().toISOString(),
+      missing: false,
+    }));
+  }
+  async listAudit(limit: number): Promise<AuditRow[]> {
+    return (this.auditLog as AuditRow[]).slice(-limit).reverse();
+  }
+  async countEventsSince(since: string) {
+    const out: Record<EventStatus, number> = {
+      pending: 0,
+      published: 0,
+      partial: 0,
+      failed: 0,
+      unmapped: 0,
+      ignored: 0,
+    };
+    for (const e of this.events.values()) if (e.ingestedAt >= since) out[e.status] += 1;
+    return out;
   }
   async touchCollector(id: string, heartbeat: Heartbeat) {
     const c = this.collectors.get(id);
@@ -177,7 +260,23 @@ export class MemoryRepo implements Repo {
   async replaceInventory(items: InventoryItem[]) {
     this.inventory = items;
   }
-  async audit(entry: unknown) {
-    this.auditLog.push(entry);
+  async audit(entry: {
+    actor: string;
+    action: string;
+    objectType: string;
+    objectId?: string;
+    before?: unknown;
+    after?: unknown;
+  }) {
+    this.auditLog.push({
+      id: this.auditLog.length + 1,
+      actor: entry.actor,
+      action: entry.action,
+      objectType: entry.objectType,
+      objectId: entry.objectId ?? null,
+      before: entry.before ?? null,
+      after: entry.after ?? null,
+      at: new Date().toISOString(),
+    });
   }
 }

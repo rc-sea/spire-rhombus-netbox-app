@@ -89,7 +89,7 @@ Row-level security: admin UI uses Supabase Auth; service routes use the service-
 ### 9. Secrets and roles
 
 - NetBox: dedicated user with a custom role granting API privileges and read-only access (Sequoyah creates it); password only in the collector's Docker secret.
-- Rhombus: API key with a custom role limited to camera read, seekpoint create, media-URI read and federated-token generation; stored in Vercel env; rotated via admin UI setting (write-only field).
+- Rhombus: API key with a custom role limited to camera read, seekpoint create, media-URI read and federated-token generation; stored only as a Vercel environment variable and rotated there (redeploy picks it up). Deliberately *not* a database field or admin-UI setting, so a compromised admin session cannot read or swap the key; the Slack webhook, which is lower-value, is the one secret kept in `settings` (write-only in the UI, never audited).
 - Collector bearer secret: generated in admin UI, shown once, stored hashed.
 - Display device tokens: per display, revocable, scoped by token → display id.
 - Federated session tokens: minted per request for the display's cameras only; TTL per Rhombus default; refreshed by the page before expiry.
