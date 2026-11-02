@@ -1,7 +1,4 @@
 node_modules/
-.env
-.env.*
-!.env.example
 *.local
 .DS_Store
 dist/
@@ -10,3 +7,4 @@ next-env.d.ts
 *.tsbuildinfo
 .vercel
 .env*
+!.env.example
