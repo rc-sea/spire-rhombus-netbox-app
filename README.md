@@ -6,7 +6,7 @@ The bridge between the Spire Condominium's on-prem LenelS2 NetBox access control
 
 ## What it does
 
-- **Collector** (Docker container on the building LAN): subscribes to NetBox activity, reconciles gaps, and pushes normalized events outbound to the cloud. Read-only toward NetBox; NetBox is never exposed.
+- **Collector** (Windows service on the building's LAN PC; Docker image for a Linux host): subscribes to NetBox activity, reconciles gaps, and pushes normalized events outbound to the cloud. Read-only toward NetBox; NetBox is never exposed.
 - **Cloud service** (Vercel + Supabase, TypeScript): maps NetBox readers/portals/elevators to Rhombus cameras and publishes each event as a marker on the camera timeline; admin UI for mapping, settings and audit; health states and alerts.
 - **Parking lobby displays**: kiosk pages showing live Rhombus views and static notices, using short-lived server-minted tokens.
 

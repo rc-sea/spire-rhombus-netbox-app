@@ -4,7 +4,18 @@
  * Docker secrets. Nothing here is logged with its value.
  */
 import { readFileSync } from 'node:fs';
+import { win32 } from 'node:path';
 import { z } from 'zod';
+
+/** Linux/Docker: the /data volume. Windows service: %ProgramData%\SpireBridge\data. */
+export function defaultSpoolPath(
+  platform: NodeJS.Platform = process.platform,
+  env = process.env,
+): string {
+  if (platform === 'win32')
+    return win32.join(env.ProgramData ?? 'C:\\ProgramData', 'SpireBridge', 'data', 'spool.sqlite');
+  return '/data/spool.sqlite';
+}
 
 const Env = z.object({
   COLLECTOR_ID: z.string().min(1).default('spire-collector-1'),
@@ -34,7 +45,7 @@ const Env = z.object({
   CLOUD_SECRET: z.string().optional(),
   CLOUD_SECRET_FILE: z.string().optional(),
 
-  SPOOL_PATH: z.string().default('/data/spool.sqlite'),
+  SPOOL_PATH: z.string().default(defaultSpoolPath()),
   SPOOL_MAX_EVENTS: z.coerce.number().int().positive().default(100_000),
   SPOOL_MAX_AGE_DAYS: z.coerce.number().positive().default(7),
 

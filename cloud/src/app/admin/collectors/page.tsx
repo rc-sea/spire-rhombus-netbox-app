@@ -98,9 +98,10 @@ export default async function CollectorsPage() {
           <h2>New collector</h2>
           <NewCollectorForm />
           <p className="quiet">
-            Then on the LAN host: put the token in <code>secrets/cloud_secret</code>, set{' '}
-            <code>CLOUD_BASE_URL</code> to this site, and <code>docker compose up -d</code>. See{' '}
-            <code>collector/DEPLOY.md</code>.
+            Then on the LAN host: put the token in the <code>cloud_secret</code> secret file, set{' '}
+            <code>CLOUD_BASE_URL</code> to this site, and start the service. See{' '}
+            <code>collector/DEPLOY-WINDOWS.md</code> (Windows PC) or{' '}
+            <code>collector/DEPLOY.md</code> (Linux/Docker).
           </p>
         </>
       ) : null}

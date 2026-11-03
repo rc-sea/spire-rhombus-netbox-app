@@ -11,7 +11,8 @@
     "build": "pnpm --filter @spire/shared build && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "dev": "tsx src/main.ts"
+    "dev": "tsx src/main.ts",
+    "package:windows": "scripts/package-windows.sh"
   },
   "dependencies": {
     "@spire/shared": "workspace:*",

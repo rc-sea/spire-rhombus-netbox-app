@@ -11,7 +11,7 @@
 | NetBox version / NBAPI version | _fill in_ (`GetAPIVersion`) | Sequoyah | pending |
 | NBAPI enabled (Data Integration tab) | | Sequoyah | pending |
 | NetBox API user (read-only role) | username only here; password in collector Docker secret | Sequoyah | pending |
-| LAN host for collector | _fill in_ (mini PC / NUC; outbound 443 only) | RC / property manager | pending |
+| LAN host for collector | Windows PC on the NetBox LAN (_hostname/owner: fill in_; if vendor-owned, written OK needed); outbound 443 + NetBox only | RC / property manager | pending |
 | Rhombus org region | US (`api2.rhombussystems.com`) | | assumed |
 | Rhombus API key role | camera read, seekpoint create, media URIs, federated token | Rhombus dealer / RC | pending |
 | Rhombus camera UUIDs | from `getMinimalCameraStateList`; stored in `rhombus_cameras` table | | pending |

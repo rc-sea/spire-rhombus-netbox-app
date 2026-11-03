@@ -8,7 +8,7 @@ Two deployables, one shared schema, and a hard trust boundary at the building's 
  │  LenelS2 NetBox  <── NBAPI ──    │            │  cloud/  Next.js on Vercel             │
  │  (appliance)      read-only      │            │   ├─ /api/ingest/*  ◄── HTTPS, bearer  │
  │                        │         │            │   ├─ mapping + publish queue (Supabase) │
- │  collector/  (Docker)  │         │  outbound  │   ├─ publisher ── Rhombus API ──► cameras│
+ │  collector/ (Win svc)  │         │  outbound  │   ├─ publisher ── Rhombus API ──► cameras│
  │   ├─ NBAPI client ─────┘         │ ─ HTTPS ─► │   ├─ admin UI, health, alerts          │
  │   ├─ normalize (packages/shared) │            │   └─ display pages ── federated tokens │
  │   ├─ SQLite spool (node:sqlite)  │            └───────────────────────────────────────┘
@@ -29,7 +29,7 @@ Two deployables, one shared schema, and a hard trust boundary at the building's 
 
 | Boundary                  | What crosses it                 | Protection                                                                                                |
 | ------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| NetBox ↔ collector        | NBAPI XML over the LAN          | Dedicated read-only NetBox user; command allow-list enforced in the client; credentials in Docker secrets |
+| NetBox ↔ collector        | NBAPI XML over the LAN          | Dedicated read-only NetBox user; command allow-list enforced in the client; credentials in secret files readable only by the service account (Docker secrets on Linux) |
 | collector → cloud         | Events, heartbeats, inventory   | HTTPS, per-collector bearer secret (hashed at rest), zod validation, idempotent ids                       |
 | cloud → Rhombus           | Seekpoints, camera list, tokens | Least-privilege API key in Vercel env; never logged or returned                                           |
 | cloud → browser (admin)   | Mapping, events, health         | Supabase Auth, viewer/admin roles, RLS, 12 h idle expiry                                                  |
@@ -39,7 +39,7 @@ Two deployables, one shared schema, and a hard trust boundary at the building's 
 
 ```
 packages/shared/   zod schemas: BridgeEvent, Heartbeat, InventorySnapshot, NetBox time helpers
-collector/         NBAPI client, stream + history, spool, delivery, heartbeat; Dockerfile
+collector/         NBAPI client, stream + history, spool, delivery, heartbeat; windows/ (NSSM installer), Dockerfile
 cloud/             Next.js app: ingest, mapping, publisher, admin UI, health, displays
 docs/              building context, API summaries, environment checklist, this file
 openspec/          proposal, design, specs and tasks for the current change
@@ -47,4 +47,4 @@ openspec/          proposal, design, specs and tasks for the current change
 
 ## Runtime
 
-Node 26 everywhere (pinned in `.nvmrc`, `engines`, and the collector's Docker base image). pnpm workspaces. Biome for lint and format, Vitest for tests, GitHub Actions for CI.
+Node 26 everywhere (pinned in `.nvmrc`, `engines`, the collector's Docker base image, and the node.exe bundled in the Windows zip). pnpm workspaces. Biome for lint and format, Vitest for tests, GitHub Actions for CI.

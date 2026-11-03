@@ -1,6 +1,6 @@
 # collector
 
-The on-prem half of the bridge: a single Node 26 process that reads LenelS2 NetBox activity over NBAPI and forwards it to the cloud service. It runs as a Docker container on the building LAN, makes outbound connections only, and never writes to NetBox.
+The on-prem half of the bridge: a single Node 26 process that reads LenelS2 NetBox activity over NBAPI and forwards it to the cloud service. At Spire it runs as a Windows service (NSSM) on the LAN PC — see `DEPLOY-WINDOWS.md`; a Docker image is also built for Linux hosts (`DEPLOY.md`). It makes outbound connections only and never writes to NetBox.
 
 ## Status
 
@@ -9,6 +9,7 @@ The on-prem half of the bridge: a single Node 26 process that reads LenelS2 NetB
 | `src/nbapi/` — NBAPI client, typed commands, event stream | done, tested against a fake NetBox |
 | `src/collector.ts` and friends — normalization, `node:sqlite` spool, delivery with backoff, reconciliation, heartbeat, inventory | done, end-to-end tested against fake NetBox + fake cloud |
 | `Dockerfile`, `docker-compose.yml`, `DEPLOY.md` | written; image build verified in CI |
+| `windows/` (install.ps1, uninstall.ps1, collector.env.example), `scripts/package-windows.sh`, `DEPLOY-WINDOWS.md` | written; zip built in CI; end-to-end run on the Windows PC pending |
 
 ## Running it
 

@@ -115,12 +115,20 @@ The collector SHALL support both NBAPI versions via configuration (`NBAPI_VERSIO
 - **THEN** the collector logs a warning naming both versions and continues if commands succeed, otherwise reports status "api-version-mismatch"
 
 ### Requirement: Collector runs unattended on the building LAN
-The collector SHALL run as a single Docker container with no inbound listening ports other than an optional localhost-only health endpoint, SHALL restart automatically on failure, and SHALL read all secrets from environment or Docker secrets, never from the image.
+The collector SHALL run as a single supervised process — a Windows service (NSSM) on a Windows host or a Docker container on a Linux host — with no inbound listening ports other than an optional localhost-only health endpoint, SHALL start at boot without an interactive login, SHALL restart automatically on failure, and SHALL read all secrets from environment variables or secret files with restricted permissions, never from the package or image.
 
 #### Scenario: Host reboot
 - **WHEN** the LAN host reboots
 - **THEN** the collector starts automatically, logs in to NetBox, reconciles history, and resumes streaming without operator action
 
 #### Scenario: Secrets not baked in
-- **WHEN** the container image is inspected
+- **WHEN** the container image or the Windows release zip is inspected
 - **THEN** it contains no NetBox or cloud credentials
+
+#### Scenario: Windows host, nobody logged in
+- **WHEN** the Windows PC restarts after a power loss or Windows Update and no user signs in
+- **THEN** the collector service is running within two minutes of boot and the cloud health page shows it live
+
+#### Scenario: Clean stop on Windows
+- **WHEN** an operator runs `Stop-Service SpireBridgeCollector` or the OS shuts down
+- **THEN** the collector closes the NetBox stream and spool cleanly and no spooled events are lost

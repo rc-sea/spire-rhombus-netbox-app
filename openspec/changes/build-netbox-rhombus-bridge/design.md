@@ -27,9 +27,11 @@ See proposal.md for motivation. The facts that shape the design:
 
 ### 1. Two deployables: on-prem collector + cloud bridge service
 
-**Choice:** `collector` (Docker on a LAN host) + `cloud` (Vercel + Supabase).
+**Choice:** `collector` (a Node service on the LAN host: Windows service via NSSM at Spire, Docker container on Linux) + `cloud` (Vercel + Supabase).
 **Why:** NetBox must not be internet-reachable, and Vercel functions cannot hold a long-lived HTTP stream to a LAN host. The collector is the only component that knows NetBox; the cloud holds config, mapping, Rhombus credentials, UI and alerting.
-**Alternatives:** (a) everything on-prem — simpler but no cloud UI and the single box is a single point of operational knowledge; (b) tunnel/VPN from cloud to NetBox — moves complexity into networking the HOA does not control and still needs a persistent stream holder. Chosen split keeps the LAN footprint minimal (one container, outbound 443 only).
+**Alternatives:** (a) everything on-prem — simpler but no cloud UI and the single box is a single point of operational knowledge; (b) tunnel/VPN from cloud to NetBox — moves complexity into networking the HOA does not control and still needs a persistent stream holder. Chosen split keeps the LAN footprint minimal (one process, outbound 443 only).
+
+**Windows host (added 2026-11-02):** the Spire LAN host is a Windows PC and RC develops on a Mac. Docker Desktop on Windows was rejected: it needs WSL2/Hyper-V, runs per-user so a reboot leaves the collector down until someone logs in (or auto-login is enabled on the PC next to the access controller), and an image built on an Apple Silicon Mac is arm64. Instead `collector/scripts/package-windows.sh` produces a zip with the compiled collector, a hoisted symlink-free `node_modules`, and the stock Node.js 26 `node.exe` (checksum-verified from nodejs.org); `install.ps1` registers it with NSSM as a delayed-auto-start service running as `NT AUTHORITY\LocalService`, config in `%ProgramData%\SpireBridge\collector.env` (loaded with `node --env-file`), secrets as files readable only by Administrators/SYSTEM/LocalService, logs rotated by NSSM, clean stop via Ctrl+C (SIGINT). The collector code is identical on both platforms; only the spool default path is OS-aware.
 
 ### 2. Collector language and shape
 

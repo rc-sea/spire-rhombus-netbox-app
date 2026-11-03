@@ -1,4 +1,6 @@
-# Deploying the collector on the building LAN
+# Deploying the collector on a Linux host (Docker)
+
+**Spire's LAN host is a Windows PC — use [`DEPLOY-WINDOWS.md`](DEPLOY-WINDOWS.md).** This page is the Docker path for a Linux host.
 
 The collector is one Docker container. It needs to reach NetBox on the LAN and the cloud service over HTTPS, and nothing needs to reach it.
 

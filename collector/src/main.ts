@@ -28,8 +28,15 @@ async function shutdown(signal: string): Promise<void> {
   await collector.stop();
   process.exit(0);
 }
-process.on('SIGTERM', () => void shutdown('SIGTERM'));
-process.on('SIGINT', () => void shutdown('SIGINT'));
+// SIGTERM: Docker/systemd. SIGINT: Ctrl+C, which is also what NSSM sends a Windows service
+// (AppStopMethodConsole). SIGHUP/SIGBREAK: console closed / Ctrl+Break on Windows.
+for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP', 'SIGBREAK'] as const) {
+  try {
+    process.on(sig, () => void shutdown(sig));
+  } catch {
+    // signal not supported on this platform
+  }
+}
 
 collector
   .start()
