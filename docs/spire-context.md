@@ -10,16 +10,16 @@ Why this project exists and how it fits the rest of the Spire Condominium system
 | braXos Steward | Security head-end for Otis Compass destination dispatch; mirrors NetBox access levels into Otis; grants ButterflyMX visitors a temporary floor | braXos (via Sequoyah or direct) | Works; no support contract; on an unsupported PC; uses NBAPI v1 |
 | Otis Compass | Elevator destination dispatch (lobby kiosks) | Otis | Works via braXos |
 | ButterflyMX | Visitor intercom / PINs; door release wired through NetBox | ButterflyMX | Works |
-| Parkworks | Garage ramp signage. **Hard-wired outputs from Parkworks into NetBox inputs — no API.** | Parkworks | Works; unaffected by NetBox API changes |
+| Parkworks | Garage guidance and ramp signage. **Hard-wired outputs from Parkworks into NetBox inputs — no API.** | Parkworks | Works; unaffected by NetBox API changes. Wiring map does not exist; engineer survey requested (2026-11-03) |
 | Rhombus | Cloud video platform; nearly all cameras migrated | Rhombus dealer | Works; connected to nothing |
-| Magic Monitor (LenelS2) | Parking lobby displays, formerly fed live video by the NetVR/VRx camera server | Sequoyah | Camera server is dead; displays dark |
+| Magic Monitor (LenelS2) | Parking lobby displays, formerly fed live video by the NetVR/VRx camera server | Sequoyah | Camera server is dead; displays dark. Interim: Rhombus Video Wall app on a Windows mini-PC (three bay cameras) |
 
 ## What this project does and does not do
 
 Does:
 - Reads NetBox activity (fob reads, door forced/held, elevator events, ButterflyMX releases as portal events) and posts them as markers on the right Rhombus camera timelines.
 - Gives the property manager a UI to map NetBox readers/portals to cameras, see health, and get alerts.
-- Provides kiosk pages for the parking lobby displays showing live Rhombus views plus static notices (no Sequoyah involvement, no Magic Monitor).
+- Provides kiosk pages for the parking lobby displays that call up the right Rhombus camera when NetBox reports a garage event (no Sequoyah involvement, no Magic Monitor). A static wall needs no code: Rhombus's free Video Wall app does it, and is the interim.
 
 Does not:
 - Write to NetBox. Ever.
@@ -33,7 +33,7 @@ Rhombus shipped LenelS2 Elements (June 2026) and OnGuard (August 2026, OAAP-cert
 ## Sequencing with the wider plan
 
 1. Now: NetBox SUSP licence renewal; braXos quote (support, server, migration); Rhombus dealer confirms API access and camera licences.
-2. Displays can ship immediately (Rhombus only).
+2. Garage monitor goes up immediately with the Rhombus Video Wall app (Rhombus only, no code); engineer maps the Parkworks wiring.
 3. Collector ships against NBAPI v1 on the current NetBox.
 4. braXos upgrade, then the NetBox 6.2+ update (which removes NBAPI v1). Collector switches to v2 by configuration.
 

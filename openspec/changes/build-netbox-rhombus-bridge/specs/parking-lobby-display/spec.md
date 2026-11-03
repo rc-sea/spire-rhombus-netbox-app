@@ -57,6 +57,21 @@ The display page SHALL run in a current Chrome or Edge browser in kiosk mode at 
 - **WHEN** the browser lacks the required video decoding support
 - **THEN** the page shows the static panel and a message "Live video unavailable on this device" instead of a blank screen
 
+### Requirement: Display calls up a camera on a NetBox event
+An admin SHALL be able to mark mappings (NetBox reader, portal, event or input → Rhombus camera) as call-up sources for a display, with a dwell time. When such an event is ingested, the display MUST bring the mapped camera to its largest tile within 5 seconds of ingest, show the event label (kind and place, as on the timeline marker) for the dwell, and then return to its configured layout. A newer call-up MUST replace an active one; events whose kind is not published MUST NOT trigger a call-up.
+
+#### Scenario: Garage reader badge
+- **WHEN** a fob is granted at a garage reader mapped as a call-up source for "Garage monitor" with a 30-second dwell
+- **THEN** within 5 seconds the monitor shows that bay's camera large with the label "Access · <reader>", and 30 seconds later returns to the three-bay layout
+
+#### Scenario: Burst of events
+- **WHEN** three call-up events for different cameras arrive within 10 seconds
+- **THEN** the display shows the most recent one and the dwell restarts from it
+
+#### Scenario: Interim without the bridge
+- **WHEN** the event call-up is not yet deployed
+- **THEN** the garage monitor runs the Rhombus Video Wall app with a static three-camera wall, and no requirement in this capability applies to it
+
 ### Requirement: Display health is visible to admins
 The admin UI SHALL show each display's last check-in time, current layout, token status and the last error reported by the page, and the bridge-health-alerting capability SHALL raise `display-offline` when a display has not checked in for 10 minutes during its scheduled hours.
 

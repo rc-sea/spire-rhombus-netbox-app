@@ -16,5 +16,7 @@
 | Rhombus API key role | camera read, seekpoint create, media URIs, federated token | Rhombus dealer / RC | pending |
 | Rhombus camera UUIDs | from `getMinimalCameraStateList`; stored in `rhombus_cameras` table | | pending |
 | Parking lobby display PCs | model, OS, browser version, resolution — _fill in_ | property manager | pending |
+| Garage monitor (interim) | Windows mini-PC, hardware H.264 decode, 8 GB RAM, wired; 1920×1080 screen; Rhombus Video Wall app activated to Spire's org; wall: three bay cameras — _fill in_ | RC / property manager | pending |
+| Parkworks wiring map | engineer survey → `docs/parkworks.md` | engineer / Parkworks | requested |
 | Alert recipients | _fill in_ | board | pending |
 | Site timezone | America/Los_Angeles | | |

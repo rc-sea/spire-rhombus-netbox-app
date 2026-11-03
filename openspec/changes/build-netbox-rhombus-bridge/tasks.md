@@ -19,6 +19,7 @@
 - [ ] 2.5a [vendor] Obtain the NBAPI v2 guide (#API2-UG-8, April 2025) from the NetBox help portal via Sequoyah; diff the read-only commands we use against the v1 guide and record findings in docs/netbox-nbapi.md
 - [ ] 2.5b [vendor] Ask Sequoyah whether Spire's firmware exposes "Enable V2" alongside v1 today; if so, run the collector on v2 now and record the outcome in docs/environment.md
 - [x] 2.6 Document the client and the allow-list in `collector/README.md` and verify the documented example runs against the fake server
+- [ ] 2.7 [vendor] Engineer survey of the Parkworks installation (brief: "Spire Garage Cameras and Parkworks — Engineering Brief"): wiring map Parkworks output → NetBox input → meaning → normal state → Rhombus camera; record it in `docs/parkworks.md` and verify the collector's inventory lists those inputs/events by the names in the map
 
 ## 3. Collector service
 
@@ -63,11 +64,13 @@ Notes on group 5 (2026-11-02): magic-link sign-in with `profiles.role` gating (`
 
 ## 7. Parking lobby display
 
+- [ ] 7.0 [ops, no code] Interim garage monitor: Windows mini-PC + 1080p screen running the Rhombus Video Wall app; one Console wall with the three bay cameras; Kiosk Mode, Auto-Start wall, Windows auto sign-in (Sysinternals Autologon), Windows Update active hours; verify it returns to the wall unattended after a power cut and a forced app crash. Record the PC in `docs/environment.md`
 - [ ] 7.1 Verify the parking lobby PCs' browser (Chrome/Edge version, H.264/WebCodecs support, kiosk mode) and record findings in `docs/environment.md`; verify the Rhombus `player-example` plays one Spire camera on that hardware
 - [ ] 7.2 Implement display configuration (layouts, tiles, text panel, rotation, device token issue/revoke) in the admin UI with audit; verify tests show a token for display A cannot fetch display B
 - [ ] 7.3 Implement server-side federated token minting scoped to a display's cameras with refresh endpoint; verify tests assert the API key is absent from responses and the page bundle
 - [ ] 7.4 Implement the display page (Next.js client route, a tile component wrapping `@rhombussystems/react` `RhombusPlayer` with `apiOverrideBaseUrl` pointed at our token/media proxy routes, SDK version pinned), config polling (60 s), offline placeholders, auto-reconnect, daily reload; verify a manual test survives a 2-minute network cut and a camera being disabled
 - [ ] 7.5 Implement display check-in and `display-offline` health state; verify tests raise the state after 10 minutes without check-in during scheduled hours
+- [ ] 7.7 Implement event call-up: on ingest, events whose source maps to a display camera enqueue a display command; the page promotes that camera for the configured dwell, then returns to its layout; verify tests cover precedence, dwell expiry and a burst of events, and a manual test where a garage reader badge brings its bay forward within 5 s
 - [ ] 7.6 Deploy to the first parking lobby PC in kiosk mode and verify it runs unattended for 72 hours; document the PC setup in `docs/display-setup.md`
 
 ## 8. Integration and cut-over

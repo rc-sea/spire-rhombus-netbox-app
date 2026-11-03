@@ -100,6 +100,14 @@ Row-level security: admin UI uses Supabase Auth; service routes use the service-
 
 Pino JSON logs in both deployables; Vercel log drain optional. Health states computed by a per-minute cron from heartbeats and job tables (see spec). Email via Resend (or Supabase SMTP); Slack via incoming webhook. `/api/health` for an external uptime monitor (e.g. UptimeRobot) so the bridge is watched from outside its own platform.
 
+### 11. Garage monitor: Rhombus Video Wall app now, bridge call-up later
+
+**Choice (2026-11-03):** restore the garage monitor (1920×1080, three bay cameras) with Rhombus's free **Video Wall for Windows** app; build only the event-driven call-up in this repo.
+**Why:** the app (announced 18 Aug 2026) mirrors a wall defined in the Rhombus Console, activates with a five-character code (no API key or user password on the box), runs in kiosk mode with a watchdog, rebuilds stalled tiles, streams from cameras over the LAN when it can and falls back to the cloud relay, and auto-updates in a nightly window. That covers every resilience requirement in the `parking-lobby-display` spec for a static wall, for free, with no code to maintain. Requirements: Windows 10 1809+ (11 Pro/IoT recommended), hardware H.264 decode (N100/i3 class), 8 GB RAM, wired Ethernet, outbound 443 plus `ws.rhombus.com:8443`, Windows auto sign-in for unattended recovery.
+**What it does not do:** react to NetBox. Its rotation is by interval or Rhombus motion. Calling up a bay when a garage reader, gate or Parkworks input fires needs the bridge's events, so our display page keeps that job: it receives display commands derived from the same mapping table as seekpoints and promotes the mapped camera for a configurable dwell.
+**Alternatives:** (a) a Rhombus shared Video Wall link in Edge kiosk mode — also no code, but the link is a bearer URL to garage video that anyone who sees it can open; (b) build the static wall ourselves now — duplicates the free app and adds maintenance; (c) Magic Monitor + NetBox video licensing — rejected by Sequoyah on cost.
+**Note:** the Video Wall app needs an interactive (auto-signed-in) Windows session, unlike the collector, which is a service. One PC can host both; a separate mini-PC at the monitor is simpler if the collector PC is not where the screen is.
+
 ## Risks / Trade-offs
 
 - [NBAPI v1 behaviour differs subtly from the v2 guide] → Build against v1 on Spire's current NetBox first, keep the NBAPI client behind one interface, add a contract test suite that runs against a recorded fixture set for each version; re-run on the day of the NetBox update.
@@ -129,3 +137,4 @@ Rollback at any step: stop the collector container (no NetBox state is changed b
 - Rhombus federated token TTL and whether `getMediaUris` requires the token to be scoped per camera (affects refresh cadence only).
 - Which LAN host: a dedicated mini PC (recommended, ~$300) versus a VM on the braXos replacement server (only with braXos's written agreement).
 - Whether the Rhombus dealer's plan includes API access and the number of cameras per display tile that Rhombus licensing allows for continuous live viewing.
+- Parkworks: which outputs land on which NetBox inputs and what each means (engineer survey, task 2.7). Until known, garage call-up maps only garage readers and gates.
